@@ -1,0 +1,19 @@
+@if (auth.isLoggedIn()) {
+  <header class="topbar">
+    <a routerLink="/boards" class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      TaskBoard
+    </a>
+    @if (auth.user(); as user) {
+      <div class="account">
+        <span class="avatar" [title]="user.email">{{ initials(user.name) }}</span>
+        <span class="account-name">{{ user.name }}</span>
+        <button class="btn ghost small" (click)="auth.logout()">Sign out</button>
+      </div>
+    }
+  </header>
+}
+
+<main>
+  <router-outlet />
+</main>

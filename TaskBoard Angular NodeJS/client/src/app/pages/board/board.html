@@ -1,0 +1,150 @@
+@if (loading()) {
+  <section class="page"><p class="muted">Loading board…</p></section>
+} @else if (board(); as b) {
+  <section class="board-page">
+    <div class="board-head">
+      <a routerLink="/boards" class="back" aria-label="Back to boards">←</a>
+
+      @if (renamingBoard()) {
+        <input
+          #titleInput
+          class="board-title-input"
+          [value]="b.title"
+          maxlength="80"
+          aria-label="Board name"
+          (keydown.enter)="renameBoard(titleInput.value)"
+          (keydown.escape)="renamingBoard.set(false)"
+          (blur)="renameBoard(titleInput.value)"
+          appAutofocus
+        />
+      } @else {
+        <h1 class="board-title" (click)="renamingBoard.set(true)" title="Click to rename">{{ b.title }}</h1>
+      }
+
+      <span class="muted small">{{ totalCards() }} {{ totalCards() === 1 ? 'card' : 'cards' }}</span>
+      <span class="spacer"></span>
+      <input
+        class="search"
+        type="search"
+        placeholder="Filter cards…"
+        aria-label="Filter cards"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+      />
+    </div>
+
+    @if (search()) {
+      <p class="muted small filter-note">Showing cards matching “{{ search() }}”. Clear the filter to drag cards.</p>
+    }
+
+    <div class="columns" cdkDropListGroup>
+      @for (column of b.columns; track column.id) {
+        <div class="column">
+          <div class="column-head">
+            @if (renamingColumn() === column.id) {
+              <input
+                #colInput
+                class="column-title-input"
+                [value]="column.title"
+                maxlength="60"
+                aria-label="Column name"
+                (keydown.enter)="renameColumn(column, colInput.value)"
+                (keydown.escape)="renamingColumn.set(null)"
+                (blur)="renameColumn(column, colInput.value)"
+                appAutofocus
+              />
+            } @else {
+              <h2 (click)="renamingColumn.set(column.id)" title="Click to rename">{{ column.title }}</h2>
+            }
+            <span class="count">{{ column.cards.length }}</span>
+            <button class="icon-btn" (click)="removeColumn(column)" [attr.aria-label]="'Delete column ' + column.title" title="Delete column">✕</button>
+          </div>
+
+          <div
+            class="card-list"
+            cdkDropList
+            [cdkDropListData]="column.cards"
+            [cdkDropListDisabled]="!!search()"
+            (cdkDropListDropped)="drop($event, column)"
+          >
+            @for (card of visible(column.cards); track card.id) {
+              <article class="card" cdkDrag [cdkDragData]="card" [cdkDragStartDelay]="{ touch: 200, mouse: 0 }" (click)="editing.set({ card, column })" tabindex="0" (keydown.enter)="editing.set({ card, column })">
+                <div class="card-placeholder" *cdkDragPlaceholder></div>
+                @if (card.label !== 'none') {
+                  <span [class]="'card-label label-' + card.label"></span>
+                }
+                <p class="card-title">{{ card.title }}</p>
+                @if (card.dueDate || card.description) {
+                  <div class="card-meta">
+                    @if (card.dueDate) {
+                      <span [class]="'due ' + dueState(card.dueDate)">📅 {{ dueLabel(card.dueDate) }}</span>
+                    }
+                    @if (card.description) {
+                      <span title="Has a description">≡</span>
+                    }
+                  </div>
+                }
+              </article>
+            }
+          </div>
+
+          @if (addingCardTo() === column.id) {
+            <form class="add-form" (ngSubmit)="addCard(column)">
+              <textarea
+                name="cardTitle"
+                [(ngModel)]="draft"
+                placeholder="What needs doing?"
+                rows="2"
+                maxlength="120"
+                (keydown.enter)="$event.preventDefault(); addCard(column)"
+                (keydown.escape)="addingCardTo.set(null)"
+                appAutofocus
+              ></textarea>
+              <div class="add-actions">
+                <button class="btn primary small" type="submit">Add card</button>
+                <button class="btn ghost small" type="button" (click)="addingCardTo.set(null)">Cancel</button>
+              </div>
+            </form>
+          } @else {
+            <button class="add-card" (click)="startAddingCard(column)">+ Add a card</button>
+          }
+        </div>
+      }
+
+      <div class="column add-column">
+        @if (addingColumn()) {
+          <form class="add-form" (ngSubmit)="addColumn(); addingColumn.set(false)">
+            <input name="columnTitle" [(ngModel)]="draft" placeholder="Column name" maxlength="60" (keydown.escape)="addingColumn.set(false)" appAutofocus />
+            <div class="add-actions">
+              <button class="btn primary small" type="submit">Add column</button>
+              <button class="btn ghost small" type="button" (click)="addingColumn.set(false)">Cancel</button>
+            </div>
+          </form>
+        } @else {
+          <button class="add-card" (click)="draft = ''; addingColumn.set(true)">+ Add another column</button>
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (editing(); as e) {
+    <app-card-editor
+      [card]="e.card"
+      [columnTitle]="e.column.title"
+      (saved)="saveCard($event)"
+      (deleted)="deleteCard()"
+      (closed)="editing.set(null)"
+    />
+  }
+} @else {
+  <section class="page">
+    <div class="empty">
+      <h2>Board not found</h2>
+      <p class="muted">It may have been deleted. <a routerLink="/boards">Back to your boards</a></p>
+    </div>
+  </section>
+}
+
+@if (notice()) {
+  <div class="toast" role="status">{{ notice() }}</div>
+}

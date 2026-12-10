@@ -1,0 +1,46 @@
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h1>Your boards</h1>
+      <p class="muted">Pick up where you left off, or start something new.</p>
+    </div>
+    <form class="inline-form" (ngSubmit)="create()">
+      <input name="title" [(ngModel)]="newTitle" placeholder="New board name" maxlength="80" aria-label="New board name" />
+      <button class="btn primary" type="submit" [disabled]="!newTitle.trim()">Create board</button>
+    </form>
+  </div>
+
+  @if (error()) {
+    <p class="form-error" role="alert">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <div class="board-grid">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="board-tile skeleton"></div>
+      }
+    </div>
+  } @else {
+    <div class="board-grid">
+      @for (board of boards(); track board.id) {
+        <a class="board-tile" [routerLink]="['/boards', board.id]">
+          <div class="tile-top">
+            <h2>{{ board.title }}</h2>
+            <button class="icon-btn" (click)="remove(board, $event)" [attr.aria-label]="'Delete ' + board.title" title="Delete board">✕</button>
+          </div>
+          <div class="tile-stats">
+            <span>{{ board.cardCount }} {{ board.cardCount === 1 ? 'card' : 'cards' }}</span>
+            <span>{{ progress(board) }}% done</span>
+          </div>
+          <div class="progress"><div [style.width.%]="progress(board)"></div></div>
+          <span class="muted small">Updated {{ board.updatedAt | date: 'MMM d, h:mm a' }}</span>
+        </a>
+      } @empty {
+        <div class="empty">
+          <h2>No boards yet</h2>
+          <p class="muted">Create your first board above. It comes with To do, In progress and Done columns.</p>
+        </div>
+      }
+    </div>
+  }
+</section>
