@@ -1,0 +1,21 @@
+{
+  "name": "pathfinder-visualizer",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Interactive pathfinding and maze visualizer built with React: watch A*, Dijkstra, Greedy, BFS and DFS explore a grid you draw.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11"
+  }
+}
