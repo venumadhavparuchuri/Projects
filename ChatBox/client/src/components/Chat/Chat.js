@@ -9,7 +9,8 @@ import Input from '../Input/Input';
 
 import './Chat.css';
 
-const ENDPOINT = 'https://project-chat-application.herokuapp.com/';
+// Socket.io server address. Set REACT_APP_SERVER_URL when the server runs elsewhere.
+const ENDPOINT = process.env.REACT_APP_SERVER_URL || 'http://localhost:5000';
 
 let socket;
 
