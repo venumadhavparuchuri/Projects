@@ -1,0 +1,7 @@
+node_modules
+dist
+.angular
+server/data
+*.log
+.env
+.DS_Store
