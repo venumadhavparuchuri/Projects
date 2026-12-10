@@ -6,6 +6,7 @@ Full-stack projects across **Java / Spring**, **React / Next.js**, **Angular**, 
 
 | Project | What it is | Stack |
 | --- | --- | --- |
+| **[ShopAssist](./ShopAssist%20AI%20Agent%20Python%20NextJS)** | AI support agent that calls tools, enforces store policy in code and asks for approval before cancelling or returning anything; scored by a 16-scenario evaluation suite | Python, FastAPI, LLM tool calling, Next.js, TypeScript |
 | **[DocChat](./DocChat%20RAG%20Python%20NextJS)** | RAG app that answers questions about your PDFs with page-level citations. Hybrid BM25 + vector search, streaming answers, retrieval evaluation, works with OpenAI or a local Ollama model | Python, FastAPI, NumPy, Next.js, TypeScript, Tailwind, Docker |
 | **[TaskBoard](./TaskBoard%20Angular%20NodeJS)** | Trello-style Kanban app with drag and drop, labels, due dates and JWT authentication; API covered by integration tests | Angular 22 (signals), Angular CDK, Node.js, Express 5, JWT |
 | **[Spendwise](./Spendwise%20React%20Native)** | Offline-first expense tracker for iOS, Android and web with budgets, SVG charts, search and CSV export; tested with Jest and React Native Testing Library | React Native, Expo, Expo Router, TypeScript |
@@ -31,5 +32,5 @@ Full-stack projects across **Java / Spring**, **React / Next.js**, **Angular**, 
 - **Front end:** React, Next.js, React Native (Expo), Angular (from AngularJS to signals), TypeScript, Tailwind CSS, Bootstrap
 - **Back end:** Node.js / Express, Java / Spring Boot / Spring MVC, Python / FastAPI, PHP
 - **Data:** MySQL, MongoDB, SQLite, H2, Hibernate / JPA
-- **AI:** retrieval-augmented generation, embeddings, hybrid search, retrieval evaluation
+- **AI:** tool-using agents with human approval, retrieval-augmented generation, embeddings, hybrid search, retrieval evaluation
 - **Practices:** REST APIs, JWT authentication, real-time (WebSockets, Server-Sent Events), automated tests, Docker
