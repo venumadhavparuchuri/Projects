@@ -1,0 +1,13 @@
+<fieldset>
+
+    <legend>Login Form</legend>
+    <label>User Name</label>
+    <input type ="text" [(ngModel)] ="uname"> 
+    
+    <br><br>
+    <label>Password</label>
+    <input type ="text" [(ngModel)] ="upwd">
+
+    <button (click)="login({'uname':uname,'upwd':upwd})"> Login </button>
+
+</fieldset>
