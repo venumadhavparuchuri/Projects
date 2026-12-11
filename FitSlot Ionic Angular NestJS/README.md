@@ -3,7 +3,7 @@
 A full-stack mobile app for booking gym classes. Members browse the weekly timetable, book a spot, or join the waitlist when a class is full, and are moved in automatically when someone cancels. Staff schedule classes, see who's coming, check members in and cancel classes.
 
 **Mobile app:** Ionic 9 · Angular 22 (standalone components, signals) · Capacitor 9 (iOS, Android, web)
-**API:** Node.js · NestJS 12 · TypeORM · SQLite · JWT · class-validator · Swagger · Vitest + Supertest
+**API:** Node.js · NestJS 12 · TypeORM · SQLite (sql.js, so no native build step) · JWT · class-validator · Swagger · Vitest + Supertest
 
 ![Schedule, my classes, profile and the staff check-in screen](docs/screenshots.png)
 

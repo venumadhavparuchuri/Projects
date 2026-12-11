@@ -7,6 +7,7 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
 import { Repository } from 'typeorm';
+import { Tx } from '../common/tx.js';
 import { User } from '../users/user.entity.js';
 import { LoginDto, RegisterDto } from './dto/auth.dto.js';
 
@@ -33,20 +34,28 @@ export class AuthService {
   constructor(
     @InjectRepository(User) private readonly users: Repository<User>,
     private readonly jwt: JwtService,
+    private readonly tx: Tx,
   ) {}
 
   async register(dto: RegisterDto) {
-    if (await this.users.existsBy({ email: dto.email })) {
-      throw new ConflictException('An account with that email already exists');
-    }
-    const user = await this.users.save(
-      this.users.create({
-        name: dto.name,
-        email: dto.email,
-        passwordHash: await bcrypt.hash(dto.password, 10),
-        role: 'member',
-      }),
-    );
+    // Hash outside the write lock: it's the slow part and touches no data.
+    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const user = await this.tx.run(async (m) => {
+      const users = m.getRepository(User);
+      if (await users.existsBy({ email: dto.email })) {
+        throw new ConflictException(
+          'An account with that email already exists',
+        );
+      }
+      return users.save(
+        users.create({
+          name: dto.name,
+          email: dto.email,
+          passwordHash,
+          role: 'member',
+        }),
+      );
+    });
     return this.session(user);
   }
 

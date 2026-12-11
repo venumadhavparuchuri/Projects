@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { EntityManager, Repository } from 'typeorm';
+import { Tx } from '../common/tx.js';
 import { Notification } from './notification.entity.js';
 
 @Injectable()
@@ -8,6 +9,7 @@ export class NotificationsService {
   constructor(
     @InjectRepository(Notification)
     private readonly repo: Repository<Notification>,
+    private readonly tx: Tx,
   ) {}
 
   /** Creates a notification, inside the caller's transaction when one is given. */
@@ -29,13 +31,16 @@ export class NotificationsService {
     const n = await this.repo.findOne({ where: { id, user: { id: userId } } });
     if (!n) throw new NotFoundException('Notification not found');
     n.read = true;
-    return this.repo.save(n);
+    return this.tx.run((m) => m.save(n));
   }
 
   async markAllRead(userId: number) {
-    await this.repo.update(
-      { user: { id: userId }, read: false },
-      { read: true },
+    await this.tx.run((m) =>
+      m.update(
+        Notification,
+        { user: { id: userId }, read: false },
+        { read: true },
+      ),
     );
     return { ok: true };
   }

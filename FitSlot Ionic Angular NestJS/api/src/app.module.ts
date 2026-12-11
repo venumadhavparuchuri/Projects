@@ -17,7 +17,7 @@ import { SeedService } from './seed/seed.service.js';
 import { User } from './users/user.entity.js';
 
 export interface AppOptions {
-  /** SQLite file path, or ":memory:" (tests). */
+  /** SQLite database file, or ":memory:" for an in-memory database (tests). */
   database: string;
   jwtSecret: string;
   seed: boolean;
@@ -46,10 +46,14 @@ export class AppModule implements OnApplicationBootstrap {
       module: AppModule,
       imports: [
         TypeOrmModule.forRoot({
-          type: 'better-sqlite3',
-          database: options.database,
+          // sql.js is SQLite compiled to WebAssembly: no native build step, so `npm install`
+          // works the same on Windows, macOS and Linux. With a file path it saves after each write.
+          type: 'sqljs',
+          ...(options.database === ':memory:'
+            ? {}
+            : { location: options.database, autoSave: true }),
           entities: ENTITIES,
-          // Fine for a demo with SQLite. A production deployment would use migrations instead.
+          // Fine for a demo. A production deployment would use migrations instead.
           synchronize: true,
         }),
         TypeOrmModule.forFeature(ENTITIES),

@@ -7,6 +7,7 @@ import { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module.js';
 import { ClassSession, ClassType, Coach } from '../src/classes/entities.js';
 import { Clock, HOUR } from '../src/common/clock.js';
+import { Tx } from '../src/common/tx.js';
 import { configureApp } from '../src/setup.js';
 import { Role, User } from '../src/users/user.entity.js';
 
@@ -66,15 +67,15 @@ export async function createApp(rateLimit = 10_000): Promise<Ctx> {
   await app.init();
   const db = app.get(DataSource);
   const jwt = app.get(JwtService);
+  // Test fixtures write through the same queue as the app, like any other writer.
+  const tx = app.get(Tx);
 
-  const yoga = await db
-    .getRepository(ClassType)
-    .save({
-      name: 'Yoga',
-      description: 'Stretch',
-      intensity: 'low',
-      color: '#8B5CF6',
-    });
+  const yoga = await db.getRepository(ClassType).save({
+    name: 'Yoga',
+    description: 'Stretch',
+    intensity: 'low',
+    color: '#8B5CF6',
+  });
   const coach = await db
     .getRepository(Coach)
     .save({ name: 'Priya', bio: 'Yoga coach' });
@@ -90,14 +91,14 @@ export async function createApp(rateLimit = 10_000): Promise<Ctx> {
     clock,
     jwt,
     async user(name, role = 'member') {
-      const u = await db
-        .getRepository(User)
-        .save({
+      const u = await tx.run((m) =>
+        m.getRepository(User).save({
           name,
           email: `${name.toLowerCase().replace(/\s+/g, '.')}@test.dev`,
           passwordHash,
           role,
-        });
+        }),
+      );
       const token = await jwt.signAsync({
         sub: u.id,
         email: u.email,
@@ -107,16 +108,18 @@ export async function createApp(rateLimit = 10_000): Promise<Ctx> {
     },
     async session(opts = {}) {
       count++;
-      return db.getRepository(ClassSession).save({
-        classType: yoga,
-        coach: count % 2 ? coach : coach2,
-        startsAt: new Date(
-          clock.now().getTime() + (opts.hoursFromNow ?? 24) * HOUR,
-        ),
-        durationMinutes: opts.durationMinutes ?? 60,
-        capacity: opts.capacity ?? 10,
-        room: opts.room ?? `Room ${count}`,
-      });
+      return tx.run((m) =>
+        m.getRepository(ClassSession).save({
+          classType: yoga,
+          coach: count % 2 ? coach : coach2,
+          startsAt: new Date(
+            clock.now().getTime() + (opts.hoursFromNow ?? 24) * HOUR,
+          ),
+          durationMinutes: opts.durationMinutes ?? 60,
+          capacity: opts.capacity ?? 10,
+          room: opts.room ?? `Room ${count}`,
+        }),
+      );
     },
   };
 }
