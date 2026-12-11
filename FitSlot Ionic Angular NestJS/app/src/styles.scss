@@ -1,0 +1,84 @@
+/* Ionic core styles */
+@use '@ionic/angular/css/core.css';
+@use '@ionic/angular/css/normalize.css';
+@use '@ionic/angular/css/structure.css';
+@use '@ionic/angular/css/typography.css';
+@use '@ionic/angular/css/padding.css';
+@use '@ionic/angular/css/flex-utils.css';
+@use '@ionic/angular/css/display.css';
+/* Dark mode follows the device setting */
+@use '@ionic/angular/css/palettes/dark.system.css';
+
+:root {
+  --ion-color-primary: #4f46e5;
+  --ion-color-primary-rgb: 79, 70, 229;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #4338ca;
+  --ion-color-primary-tint: #6366f1;
+  --ion-font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ion-color-primary: #818cf8;
+    --ion-color-primary-rgb: 129, 140, 248;
+    --ion-color-primary-contrast: #0b0f19;
+    --ion-color-primary-shade: #6366f1;
+    --ion-color-primary-tint: #a5b4fc;
+  }
+}
+
+ion-content {
+  --background: var(--ion-color-step-50, #f4f5f9);
+}
+
+/* Shared card look */
+.card {
+  background: var(--ion-item-background, var(--ion-background-color, #fff));
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin: 0 16px 12px;
+  box-shadow:
+    0 1px 2px rgb(16 24 40 / 6%),
+    0 1px 3px rgb(16 24 40 / 8%);
+}
+
+.muted {
+  color: var(--ion-color-medium);
+}
+
+.section-title {
+  margin: 20px 20px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ion-color-medium);
+}
+
+.empty {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--ion-color-medium);
+}
+.empty ion-icon {
+  font-size: 48px;
+  color: var(--ion-color-primary);
+}
+.empty h2 {
+  color: var(--ion-text-color);
+  font-size: 18px;
+  margin: 12px 0 6px;
+}
+
+.alert-danger {
+  color: var(--ion-color-danger) !important;
+}
+
+.color-bar {
+  width: 5px;
+  border-radius: 3px;
+  align-self: stretch;
+  flex: none;
+}
