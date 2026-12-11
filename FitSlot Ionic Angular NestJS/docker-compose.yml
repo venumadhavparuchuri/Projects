@@ -1,0 +1,19 @@
+services:
+  api:
+    build: ./api
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-string}
+    volumes:
+      - fitslot-data:/data
+    ports:
+      - "3000:3000" # API and Swagger docs at http://localhost:3000/api/docs
+
+  web:
+    build: ./app
+    ports:
+      - "8100:80" # the app at http://localhost:8100
+    depends_on:
+      - api
+
+volumes:
+  fitslot-data:
